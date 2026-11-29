@@ -47,6 +47,8 @@ final class HomeView extends View {
     private final RectF cockpitTimerReset = new RectF();
     private final RectF cockpitG = new RectF();
     private final RectF cockpitGReset = new RectF();
+    private long lastTouch = SystemClock.elapsedRealtime();
+    private static final long SAVER_IDLE_MS = 90_000L;
 
     static final class AppEntry {
         String label, icon, pkg, cls;
@@ -83,6 +85,96 @@ final class HomeView extends View {
     void refresh() { buildApps(); invalidate(); }
     boolean drawerOpen() { return drawer; }
     void closeDrawer() { drawer = false; invalidate(); }
+    void openDrawer() { drawer = true; invalidate(); }
+    void bumpTouch() { lastTouch = SystemClock.elapsedRealtime(); if (saverOn()) invalidate(); }
+
+
+    boolean saverOn() {
+        if (Prefs.SAVER_NONE.equals(Prefs.saver())) return false;
+        return SystemClock.elapsedRealtime() - lastTouch > SAVER_IDLE_MS;
+    }
+
+    private void drawSaver(Canvas c, int w, int h) {
+        tickPaint.setColor(0xF007080C);
+        c.drawRect(0, 0, w, h, tickPaint);
+        String mode = Prefs.saver();
+        if (Prefs.SAVER_FRAME.equals(mode)) {
+            // Cycle our theme art every 15s.
+            String[] ids = { Prefs.WALL_NEBULA, Prefs.WALL_AURORA, Prefs.WALL_MIDNIGHT, Prefs.WALL_COPPER };
+            int i = (int) ((SystemClock.elapsedRealtime() / 15000L) % ids.length);
+            // Temporarily draw that asset: reuse wallpaper decoder by id
+            android.graphics.Bitmap b = frameWall(ids[i]);
+            if (b != null) {
+                tickPaint.setStyle(android.graphics.Paint.Style.FILL);
+                tickPaint.setColor(0xFFFFFFFF);
+                rf.set(0, 0, w, h);
+                c.drawBitmap(b, null, rf, tickPaint);
+                tickPaint.setColor(0x66000000);
+                c.drawRect(0, 0, w, h, tickPaint);
+            }
+            Ui.label(c, Ui.clock(), w / 2f, h - 48, 36, Ui.TEXT, android.graphics.Paint.Align.CENTER, true);
+            return;
+        }
+        if (Prefs.SAVER_ANALOG.equals(mode)) {
+            drawAnalog(c, w / 2f, h / 2f, Math.min(w, h) * 0.32f);
+            Ui.label(c, Ui.dateLong(), w / 2f, h / 2f + Math.min(w, h) * 0.32f + 48, 28, Ui.MUTED, android.graphics.Paint.Align.CENTER, false);
+            return;
+        }
+        // digital
+        Ui.label(c, Ui.clock(), w / 2f, h / 2f + 20, 140, Ui.TEXT, android.graphics.Paint.Align.CENTER, true);
+        Ui.label(c, Ui.dateLong(), w / 2f, h / 2f + 110, 32, Ui.MUTED, android.graphics.Paint.Align.CENTER, false);
+        Ui.label(c, Prefs.name(), w / 2f, h / 2f - 120, 28, Ui.accent(), android.graphics.Paint.Align.CENTER, false);
+    }
+
+    private android.graphics.Bitmap frameWall(String id) {
+        String asset = "wall_nebula.png";
+        if (Prefs.WALL_AURORA.equals(id)) asset = "wall_aurora.png";
+        else if (Prefs.WALL_MIDNIGHT.equals(id)) asset = "wall_midnight.png";
+        else if (Prefs.WALL_COPPER.equals(id)) asset = "wall_copper.png";
+        android.graphics.Bitmap b = Ui.walls.get("frame:" + asset);
+        if (b != null) return b;
+        java.io.InputStream in = null;
+        try {
+            in = ctx.getAssets().open(asset);
+            b = android.graphics.BitmapFactory.decodeStream(in);
+            if (b != null) Ui.walls.put("frame:" + asset, b);
+        } catch (Throwable ignored) {
+        } finally {
+            if (in != null) try { in.close(); } catch (Throwable ignored) {}
+        }
+        return b;
+    }
+
+    private void drawAnalog(Canvas c, float cx, float cy, float r) {
+        tickPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        tickPaint.setStrokeWidth(6);
+        tickPaint.setColor(0x55FFFFFF);
+        c.drawCircle(cx, cy, r, tickPaint);
+        tickPaint.setColor(Ui.accent());
+        tickPaint.setStrokeWidth(8);
+        c.drawCircle(cx, cy, r, tickPaint);
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        float sec = cal.get(java.util.Calendar.SECOND);
+        float min = cal.get(java.util.Calendar.MINUTE) + sec / 60f;
+        float hour = (cal.get(java.util.Calendar.HOUR) % 12) + min / 60f;
+        tickPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        tickPaint.setStrokeWidth(10);
+        tickPaint.setColor(Ui.TEXT);
+        hand(c, cx, cy, hour / 12f * 360f - 90, r * 0.5f);
+        tickPaint.setStrokeWidth(7);
+        hand(c, cx, cy, min / 60f * 360f - 90, r * 0.72f);
+        tickPaint.setStrokeWidth(3);
+        tickPaint.setColor(Ui.accent());
+        hand(c, cx, cy, sec / 60f * 360f - 90, r * 0.82f);
+        tickPaint.setStyle(android.graphics.Paint.Style.FILL);
+        c.drawCircle(cx, cy, 10, tickPaint);
+        tickPaint.setStyle(android.graphics.Paint.Style.FILL);
+    }
+
+    private void hand(Canvas c, float cx, float cy, float deg, float len) {
+        double a = Math.toRadians(deg);
+        c.drawLine(cx, cy, (float) (cx + Math.cos(a) * len), (float) (cy + Math.sin(a) * len), tickPaint);
+    }
 
     boolean onBack() {
         if (drawer) { closeDrawer(); return true; }
@@ -172,7 +264,7 @@ final class HomeView extends View {
     private void drawPageDots(Canvas c, int w, int h) {
         float cx = w / 2f, y = h - 96;
         for (int i = 0; i < N; i++) {
-            tickPaint.setColor(i == page ? Ui.COPPER : 0x66FFFFFF);
+            tickPaint.setColor(i == page ? Ui.accent() : 0x66FFFFFF);
             c.drawCircle(cx + (i - 2) * 22, y, i == page ? 6 : 4, tickPaint);
         }
     }
@@ -228,7 +320,7 @@ final class HomeView extends View {
         // card dots
         float ccx = (l + r) / 2f, cy = b - 28;
         for (int i = 0; i < CARDS; i++) {
-            tickPaint.setColor(i == card ? Ui.COPPER : 0x55FFFFFF);
+            tickPaint.setColor(i == card ? Ui.accent() : 0x55FFFFFF);
             c.drawCircle(ccx + (i - 2) * 18, cy, i == card ? 5 : 3.5f, tickPaint);
         }
     }
@@ -338,7 +430,7 @@ final class HomeView extends View {
         float cx = box.centerX();
         Ui.label(c, "0–60", cx, box.top + 36, 18, Ui.MUTED, Paint.Align.CENTER, true);
         String main = sprint.mainLabel();
-        int mainColor = sprint.state == SprintTimer.RUN60 || sprint.state == SprintTimer.RUN130 ? Ui.COPPER : Ui.TEXT;
+        int mainColor = sprint.state == SprintTimer.RUN60 || sprint.state == SprintTimer.RUN130 ? Ui.accent() : Ui.TEXT;
         Ui.label(c, main, cx, box.top + 118, 64, mainColor, Paint.Align.CENTER, true);
         String unit = sprint.state == SprintTimer.NO_SPEED ? "" : "s";
         String status = sprint.statusLabel();
@@ -346,7 +438,7 @@ final class HomeView extends View {
 
         float y = box.top + 196;
         Ui.label(c, "Last  " + SprintTimer.fmt(sprint.last60) + " s", cx - 160, y, 20, Ui.TEXT, Paint.Align.CENTER, false);
-        Ui.label(c, "Best  " + SprintTimer.fmt(sprint.best60) + " s", cx + 160, y, 20, Ui.COPPER, Paint.Align.CENTER, false);
+        Ui.label(c, "Best  " + SprintTimer.fmt(sprint.best60) + " s", cx + 160, y, 20, Ui.accent(), Paint.Align.CENTER, false);
         y += 32;
         Ui.label(c, "60–130  " + SprintTimer.fmt(sprint.state == SprintTimer.RUN130 ? sprint.live130 : sprint.last130)
                 + " s    Best  " + SprintTimer.fmt(sprint.best130) + " s",
@@ -385,7 +477,7 @@ final class HomeView extends View {
             float dy = (float) (-gest.longSm / scale) * R;
             float dist = (float) Math.hypot(dx, dy);
             if (dist > R && dist > 0) { dx *= R / dist; dy *= R / dist; }
-            tickPaint.setColor(Ui.COPPER);
+            tickPaint.setColor(Ui.accent());
             c.drawCircle(cx + dx, cy + dy, 10, tickPaint);
         } else {
             Ui.label(c, "—", cx, cy + 8, 22, Ui.MUTED, Paint.Align.CENTER, false);
@@ -421,7 +513,7 @@ final class HomeView extends View {
         Ui.label(c, k, (l + r) / 2f, t + 48, 18, Ui.MUTED, Paint.Align.CENTER, true);
         Ui.label(c, v, (l + r) / 2f, t + ((b - t) / 2f) + 20, 56, Ui.TEXT, Paint.Align.CENTER, true);
         if (sub != null && sub.length() > 0)
-            Ui.label(c, sub, (l + r) / 2f, b - 28, 20, Ui.COPPER, Paint.Align.CENTER, false);
+            Ui.label(c, sub, (l + r) / 2f, b - 28, 20, Ui.accent(), Paint.Align.CENTER, false);
     }
 
     // ---------------- Cabin ----------------
@@ -458,13 +550,13 @@ final class HomeView extends View {
     private void drawPerf(Canvas c, int w, int h) {
         Live live = Live.get();
         Ui.label(c, "Performance", 56, 56, 36, Ui.TEXT, Paint.Align.LEFT, true);
-        Ui.label(c, live == null ? "" : live.driveMode(), w - 56, 56, 24, Ui.COPPER, Paint.Align.RIGHT, true);
+        Ui.label(c, live == null ? "" : live.driveMode(), w - 56, 56, 24, Ui.accent(), Paint.Align.RIGHT, true);
         boolean ready = live != null && live.launchReady();
         String lr = live == null ? "Unavailable" : live.launchStatus();
         float l = 48, t = 90, r = 632, b = 340;
         Ui.tile(c, l, t, r, b, 22, ready);
         Ui.label(c, "LAUNCH READY", (l + r) / 2f, t + 48, 18, Ui.MUTED, Paint.Align.CENTER, true);
-        Ui.label(c, ready ? "READY" : "STANDBY", (l + r) / 2f, t + 130, 52, ready ? Ui.COPPER : Ui.TEXT, Paint.Align.CENTER, true);
+        Ui.label(c, ready ? "READY" : "STANDBY", (l + r) / 2f, t + 130, 52, ready ? Ui.accent() : Ui.TEXT, Paint.Align.CENTER, true);
         Ui.label(c, lr, (l + r) / 2f, t + 180, 20, Ui.MUTED, Paint.Align.CENTER, false);
         Ui.label(c, "No Activate — G70 LC is brake + throttle in Sport", (l + r) / 2f, b - 28, 16, Ui.MUTED, Paint.Align.CENTER, false);
 
@@ -591,7 +683,7 @@ final class HomeView extends View {
         }
         float cx = w / 2f, y = h - 36;
         for (int i = 0; i < pages; i++) {
-            tickPaint.setColor(i == drawerPage ? Ui.COPPER : 0x66FFFFFF);
+            tickPaint.setColor(i == drawerPage ? Ui.accent() : 0x66FFFFFF);
             c.drawCircle(cx + (i - (pages - 1) / 2f) * 18, y, i == drawerPage ? 5 : 3.5f, tickPaint);
         }
     }
@@ -602,8 +694,10 @@ final class HomeView extends View {
         int w = getWidth(), h = getHeight();
         int act = e.getActionMasked();
         if (act == MotionEvent.ACTION_DOWN) {
+            lastTouch = SystemClock.elapsedRealtime();
             dragging = false; cardDrag = false;
             startX = downX = x; startY = downY = y; downAt = SystemClock.elapsedRealtime();
+            if (saverOn()) { invalidate(); return true; }
             return true;
         }
         if (act == MotionEvent.ACTION_MOVE) {

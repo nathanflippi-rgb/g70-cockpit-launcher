@@ -69,8 +69,8 @@ def chrome_head():
     return f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>"
 
 def chrome_hdr(title=None, date_left=True):
-    date = "Friday, November 27"
-    clock = '<div class="header-right"><img src="%s"><span style="color:#38BDF8;font-size:18px">BT</span><span>3:06 PM</span></div>' % ic("bt")
+    date = "Sunday, November 29"
+    clock = '<div class="header-right"><img src="%s"><span style="color:#D98A4E;font-size:18px">BT</span><span>3:06 PM</span></div>' % ic("bt")
     parts = [clock]
     if title:
         parts.append(f'<div class="header-title">{title}</div>')
@@ -115,7 +115,7 @@ def start():
     {chrome_head()}<div class="screen">
       <div style="position:absolute;left:72px;top:168px;font-size:42px;font-weight:400">Good afternoon, Nathan</div>
       <div style="position:absolute;left:72px;top:248px;font-size:120px;font-weight:700;letter-spacing:-2px">3:06 PM</div>
-      <div class="muted" style="position:absolute;left:72px;top:400px;font-size:34px">Friday, November 27</div>
+      <div class="muted" style="position:absolute;left:72px;top:400px;font-size:34px">Sunday, November 29</div>
       {cards}
       {page_dots(0)}
       {dock()}
@@ -143,7 +143,7 @@ def grid_page(title, cells, active, tiles=None):
     return f"""
     {chrome_head()}<div class="screen">
       <div style="position:absolute;left:56px;top:24px;font-size:36px;font-weight:700">{title}</div>
-      <div class="muted" style="position:absolute;right:56px;top:32px;font-size:24px">Fri, Nov 27 &nbsp; 3:06 PM</div>
+      <div class="muted" style="position:absolute;right:56px;top:32px;font-size:24px">Sun, Nov 29 &nbsp; 3:06 PM</div>
       {''.join(html_cells)}
       {page_dots(active)}
     </div></body></html>
@@ -172,7 +172,7 @@ def cockpit():
     return f"""
     {chrome_head()}<div class="screen">
       <div style="position:absolute;left:56px;top:24px;font-size:36px;font-weight:700">Cockpit</div>
-      <div class="muted" style="position:absolute;right:56px;top:32px;font-size:24px">Fri, Nov 27 &nbsp; 3:06 PM</div>
+      <div class="muted" style="position:absolute;right:56px;top:32px;font-size:24px">Sun, Nov 29 &nbsp; 3:06 PM</div>
       {''.join(cells)}
       <div class="card" style="position:absolute;left:48px;top:260px;right:48px;height:48px;border-radius:14px;display:flex;align-items:center;">
         {''.join(slim)}
@@ -320,9 +320,9 @@ def climate():
         return f'''
         <div style="position:absolute;left:{x}px;top:200px;width:280px;height:360px;text-align:center">
           <div class="muted" style="letter-spacing:0.12em;font-weight:700;font-size:20px">{name}</div>
-          <div style="width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:36px solid #EF4444;margin:16px auto 0"></div>
+          <div style="width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-bottom:36px solid #D98A4E;margin:16px auto 0"></div>
           <div style="font-size:84px;font-weight:700;margin:24px 0">{val}</div>
-          <div style="width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-top:36px solid #38BDF8;margin:0 auto"></div>
+          <div style="width:0;height:0;border-left:28px solid transparent;border-right:28px solid transparent;border-top:36px solid #94A3B8;margin:0 auto"></div>
         </div>'''
     bar = []
     labs = [("", "back"), ("AUTO","auto"), ("OFF","fan"), ("MODE","seat"), ("DEFROST","defrost"), ("A/C","ac"), ("SYNC","sync")]
@@ -331,9 +331,9 @@ def climate():
     for i,(lab,icon) in enumerate(labs):
         l = bx + i*(bw+gap)
         cls = "tile active" if i in active else "tile"
-        inner = f'<img src="{ic(icon)}" style="width:28px;height:28px;margin-right:8px"><span style="font-size:18px;font-weight:700{"color:#F97316" if i in active else ""}">{lab}</span>' if lab else f'<img src="{ic("back")}" style="width:36px;height:36px">'
+        inner = f'<img src="{ic(icon)}" style="width:28px;height:28px;margin-right:8px"><span style="font-size:18px;font-weight:700{"color:#D98A4E" if i in active else ""}">{lab}</span>' if lab else f'<img src="{ic("back")}" style="width:36px;height:36px">'
         # fix style typo
-        color = "color:#F97316;" if i in active else ""
+        color = "color:#D98A4E;" if i in active else ""
         if lab:
             inner = f'<img src="{ic(icon)}" style="width:28px;height:28px;margin-right:8px"><span style="font-size:18px;font-weight:700;{color}">{lab}</span>'
         bar.append(f'<div class="{cls}" style="position:absolute;left:{l}px;top:{by}px;width:{bw}px;height:70px;border-radius:16px;flex-direction:row">{inner}</div>')

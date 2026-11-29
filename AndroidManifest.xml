@@ -52,5 +52,19 @@
         <activity android:name=".NavActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
         <activity android:name=".SetupActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
         <activity android:name=".LauncherSettingsActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        <activity android:name=".ScreenLayoutActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        <activity android:name=".ButtonSetupActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        <activity android:name=".GeneralHubActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+        <activity android:name=".SoundHubActivity" android:screenOrientation="landscape" android:exported="false" android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
+
+        <receiver android:name=".KeyReceiver" android:exported="true">
+            <intent-filter>
+                <action android:name="com.nathan.g70home.action.NEMESIS" />
+                <action android:name="com.nathan.g70home.action.HU_GAUGES" />
+                <action android:name="com.nathan.g70home.action.ALL_APPS" />
+                <action android:name="com.nathan.g70home.action.AUDIO" />
+                <action android:name="com.nathan.g70home.action.COCKPIT" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

@@ -74,6 +74,12 @@ final class Stock {
     static final String[] GENERAL = { "com.android.generalsettings/com.android.generalsettings.GeneralSettings" };
     static final String[] SYSTEM_SETUP = { "com.android.settings/com.android.settings.Settings" };
     static final String[] WIFI = { "com.hkmc.wifisettings/com.hkmc.wifisettings.settings.ui.NetworkConnectionSettings" };
+    static final String[] DATE_TIME = {
+            "com.android.generalsettings/com.android.generalsettings.ClockSetting",
+            "com.android.generalsettings/com.android.generalsettings.DateTimeSetting",
+            "com.android.settings/com.android.settings.DateTimeSettings"
+    };
+
     static final String[] STOCK_HOME = { "com.android.launcher3/com.android.launcher3.view.Launcher" };
 
     static final String[] WEATHER = { "com.hkmc.av.app.hddata/com.hkmc.av.app.hddata.DopplerRadarActivity" };
@@ -142,6 +148,17 @@ final class Stock {
         } catch (Throwable ignored) {}
         // Fallback: general settings so the user can clear the HOME default.
         openOrToast(c, SYSTEM_SETUP, "System Settings");
+    }
+
+    static void openDateTime(Context c) {
+        if (open(c, DATE_TIME)) return;
+        try {
+            Intent in = new Intent(Settings.ACTION_DATE_SETTINGS);
+            in.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(in);
+            return;
+        } catch (Throwable ignored) {}
+        openOrToast(c, GENERAL, "Date & Time");
     }
 
     static void openPackage(Context c, String pkg) {

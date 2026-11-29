@@ -16,6 +16,7 @@ Icons, wallpapers, the store favicon, and the cockpit look are original to this 
 - In-launcher hubs for Media, Phone, Navigation, Climate (live DATC, proven commands on explicit taps only), and Setup.
 - **HU Gauges** opens `com.nathan.hugauges` when that app is installed.
 - **Stock Launcher** in Setup (and a long-press on the home pages) returns to the factory home.
+- Setup also includes G70-styled **Screen Layout** (themes including Auto day 7:00-19:00, accent colour, screen saver), **Button** mapping for the nav-bezel star, steering-wheel star, MODE, and up/down keys, **General** (software/system info and a Date & Time shortcut), and **Sound** (shortcut into the stock sound settings).
 
 ### Dock targets
 

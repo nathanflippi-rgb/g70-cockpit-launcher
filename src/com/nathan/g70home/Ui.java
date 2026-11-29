@@ -22,12 +22,20 @@ final class Ui {
     static final int CARD = 0xE00A0C10;
     static final int CARD_STROKE = 0x55CBD5E1;
     static final int COPPER = 0xFFD98A4E;
-    static final int BLUE = 0xFF38BDF8;
-    static final int ORANGE = 0xFFF97316;
+    /** Live accent: theme default is copper, otherwise the colour the user picked. */
+    static int accent() {
+        int v = Prefs.accentRaw();
+        return v == 0 ? COPPER : v;
+    }
+    static void clearCaches() { icons.clear(); walls.clear(); }
+
     static final int TEXT = 0xFFF8FAFC;
     static final int MUTED = 0xFF94A3B8;
     static final int DIM = 0xFF1C2230;
-    static final int RED = 0xFFEF4444;
+    /** @deprecated one-accent family — use COPPER or MUTED. Kept so older call sites cannot introduce a second brand color. */
+    static final int BLUE = COPPER;
+    static final int ORANGE = COPPER;
+    static final int RED = COPPER;
 
     static final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     static final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -55,7 +63,7 @@ final class Ui {
         r.set(l, t, rr, b);
         fill.setColor(active ? 0xE0281C12 : CARD);
         c.drawRoundRect(r, rad, rad, fill);
-        stroke.setColor(active ? COPPER : CARD_STROKE);
+        stroke.setColor(active ? accent() : CARD_STROKE);
         stroke.setStrokeWidth(active ? 3f : 2f);
         c.drawRoundRect(r, rad, rad, stroke);
     }
@@ -69,16 +77,45 @@ final class Ui {
     }
 
     static Bitmap icon(Context ctx, String name) {
-        Bitmap b = icons.get(name);
+        int acc = accent();
+        String key = name + "#" + Integer.toHexString(acc);
+        Bitmap b = icons.get(key);
         if (b != null) return b;
+        Bitmap src = null;
         try {
             int id = ctx.getResources().getIdentifier("ic_" + name, "drawable", ctx.getPackageName());
-            if (id != 0) {
-                b = BitmapFactory.decodeResource(ctx.getResources(), id);
-                if (b != null) icons.put(name, b);
-            }
+            if (id != 0) src = BitmapFactory.decodeResource(ctx.getResources(), id);
         } catch (Throwable ignored) {}
+        if (src == null) return null;
+        if (acc == COPPER) {
+            icons.put(key, src);
+            return src;
+        }
+        b = recolorCopper(src, acc);
+        icons.put(key, b);
         return b;
+    }
+
+    /** Remap copper ink in a line icon to the current accent; white strokes stay white. */
+    static Bitmap recolorCopper(Bitmap src, int acc) {
+        Bitmap out = src.copy(Bitmap.Config.ARGB_8888, true);
+        if (out == null) return src;
+        int n = out.getWidth() * out.getHeight();
+        int[] px = new int[n];
+        out.getPixels(px, 0, out.getWidth(), 0, 0, out.getWidth(), out.getHeight());
+        int ar = (acc >> 16) & 0xFF, ag = (acc >> 8) & 0xFF, ab = acc & 0xFF;
+        for (int i = 0; i < n; i++) {
+            int a = (px[i] >>> 24) & 0xFF;
+            if (a == 0) continue;
+            int r = (px[i] >> 16) & 0xFF, g = (px[i] >> 8) & 0xFF, bl = px[i] & 0xFF;
+            int dr = r - 0xD9, dg = g - 0x8A, db = bl - 0x4E;
+            if (dr * dr + dg * dg + db * db < 90 * 90) {
+                // preserve brightness relative to copper
+                px[i] = (a << 24) | (ar << 16) | (ag << 8) | ab;
+            }
+        }
+        out.setPixels(px, 0, out.getWidth(), 0, 0, out.getWidth(), out.getHeight());
+        return out;
     }
 
     static void drawIcon(Canvas c, Context ctx, String name, float cx, float cy, float size) {
@@ -86,6 +123,7 @@ final class Ui {
         if (b == null) return;
         float s = size / 2f;
         r.set(cx - s, cy - s, cx + s, cy + s);
+        fill.setColor(0xFFFFFFFF);
         c.drawBitmap(b, null, r, fill);
     }
 

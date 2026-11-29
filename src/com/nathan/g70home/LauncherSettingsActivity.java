@@ -3,6 +3,7 @@ package com.nathan.g70home;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -51,13 +52,14 @@ public class LauncherSettingsActivity extends Activity {
         root.addView(tv("Greeting name", 18, false));
         final EditText name = new EditText(this);
         name.setText(Prefs.name());
-        name.setTextColor(Color.WHITE);
+        name.setTextColor(0xFFF8FAFC);
         name.setHint("Nathan");
         name.setHintTextColor(0xFF94A3B8);
         name.setBackgroundColor(0xFF1C2230);
         name.setPadding(dp(16), dp(12), dp(16), dp(12));
         name.setSingleLine(true);
         name.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
+        name.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
         name.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
@@ -154,8 +156,9 @@ public class LauncherSettingsActivity extends Activity {
     TextView tv(String s, int sp, boolean bold) {
         TextView t = new TextView(this);
         t.setText(s);
-        t.setTextColor(bold ? Color.WHITE : 0xFF94A3B8);
+        t.setTextColor(bold ? 0xFFF8FAFC : 0xFF94A3B8);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        t.setTypeface(Typeface.create(Typeface.SANS_SERIF, bold ? Typeface.BOLD : Typeface.NORMAL));
         t.setPadding(0, 0, 0, dp(8));
         return t;
     }
@@ -169,9 +172,10 @@ public class LauncherSettingsActivity extends Activity {
     static Button pill(Context c, String s) {
         Button b = new Button(c);
         b.setText(s);
-        b.setTextColor(Color.WHITE);
+        b.setTextColor(0xFFF8FAFC);
         b.setBackgroundColor(0xFF1C2230);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        b.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.NORMAL));
         return b;
     }
 }

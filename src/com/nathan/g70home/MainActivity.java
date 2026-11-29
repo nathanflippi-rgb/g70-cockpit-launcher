@@ -17,9 +17,17 @@ public class MainActivity extends Activity {
         home = new HomeView(this);
         if (saved == null) home.setPage(Prefs.defaultPage(), false);
         setContentView(home);
+        applyIntent(getIntent());
         home.postDelayed(new Runnable() {
             public void run() { CrashGuard.markHealthy(MainActivity.this); }
         }, 3000);
+    }
+
+    private void applyIntent(Intent intent) {
+        if (home == null || intent == null) return;
+        if (intent.getBooleanExtra("open_drawer", false)) home.openDrawer();
+        if (intent.hasExtra("open_page")) home.setPage(intent.getIntExtra("open_page", 0), false);
+        home.bumpTouch();
     }
 
     @Override public void onBackPressed() {
@@ -36,6 +44,6 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        if (home != null && home.drawerOpen()) home.closeDrawer();
+        applyIntent(intent);
     }
 }

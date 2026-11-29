@@ -74,7 +74,7 @@ public class ClimateActivity extends Activity {
             Ui.drawIcon(c, getContext(), "seat", cx, cy, 180);
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeWidth(8);
-            p.setColor(Ui.BLUE);
+            p.setColor(Ui.accent());
             rf.set(cx - 160, cy - 180, cx + 160, cy + 40);
             int mode = s == null ? 0 : s.ventMode;
             // Sweep hints: face (top), bi, floor, mix, defrost
@@ -110,16 +110,16 @@ public class ClimateActivity extends Activity {
                 else {
                     Ui.drawIcon(c, getContext(), ic[i], l + 28, by + bh / 2f, 28);
                     Ui.label(c, labs[i], l + bw / 2f + 10, by + bh / 2f + 8, 18,
-                            actv[i] ? Ui.ORANGE : Ui.TEXT, Paint.Align.CENTER, true);
+                            actv[i] ? Ui.accent() : Ui.TEXT, Paint.Align.CENTER, true);
                 }
             }
         }
 
         private void drawZone(Canvas c, float l, float t, float r, float b, String name, String val) {
             Ui.label(c, name, (l + r) / 2f, t, 20, Ui.MUTED, Paint.Align.CENTER, true);
-            // red up
+            // warmer / cooler chevrons (same copper family, no second accent)
             p.setStyle(Paint.Style.FILL);
-            p.setColor(Ui.RED);
+            p.setColor(Ui.accent());
             Path up = new Path();
             float cx = (l + r) / 2f;
             up.moveTo(cx, t + 16);
@@ -128,7 +128,7 @@ public class ClimateActivity extends Activity {
             up.close();
             c.drawPath(up, p);
             Ui.label(c, val, cx, (t + b) / 2f + 24, 84, Ui.TEXT, Paint.Align.CENTER, true);
-            p.setColor(Ui.BLUE);
+            p.setColor(Ui.MUTED);
             Path dn = new Path();
             dn.moveTo(cx, b - 16);
             dn.lineTo(cx - 28, b - 52);

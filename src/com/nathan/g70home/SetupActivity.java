@@ -98,6 +98,14 @@ public class SetupActivity extends Activity {
                         getContext().startActivity(new Intent(getContext(), LauncherSettingsActivity.class));
                     } else if ("Stock Launcher".equals(t.label)) {
                         Stock.openStockHome(getContext());
+                    } else if ("Screen Layout".equals(t.label)) {
+                        getContext().startActivity(new Intent(getContext(), ScreenLayoutActivity.class));
+                    } else if ("Button".equals(t.label)) {
+                        getContext().startActivity(new Intent(getContext(), ButtonSetupActivity.class));
+                    } else if ("General".equals(t.label)) {
+                        getContext().startActivity(new Intent(getContext(), GeneralHubActivity.class));
+                    } else if ("Sound".equals(t.label)) {
+                        getContext().startActivity(new Intent(getContext(), SoundHubActivity.class));
                     } else {
                         Stock.openOrToast(getContext(), t.target, t.label);
                     }
