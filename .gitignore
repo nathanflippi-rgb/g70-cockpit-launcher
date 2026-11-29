@@ -1,0 +1,23 @@
+# Build outputs
+build-tmp/
+out/
+dist/
+*.apk
+pkg/app/
+pkg/files/*.apk
+
+# Signing material — never commit
+keystore/
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+secrets/
+
+# Editor / OS
+.idea/
+*.iml
+.DS_Store
+*.swp
+previews/_*.html

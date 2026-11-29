@@ -1,0 +1,20 @@
+G70 Cockpit Launcher
+Copyright (C) 2026 Nathan Flippo
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+Third-party material (MIT) incorporated with attribution:
+
+- Vehicle telemetry helpers were adapted from HU Gauges (com.nathan.hugauges),
+  written for the same head unit.
+- Climate command encodings follow the proven DATC / USM binders documented
+  in Gen5WLauncher (MIT), DirectCarServiceBridge. No Gen5WLauncher code is
+  required at runtime; this app has no dependency on that launcher or its
+  theme packs.
+
+Icons, wallpapers, favicon, and the cockpit visual design are original
+works for this project. They are not taken from ccNC or any other
+third-party launcher.

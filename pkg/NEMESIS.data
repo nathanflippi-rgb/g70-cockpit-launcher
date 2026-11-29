@@ -1,0 +1,20 @@
+[nemesis]
+version=1.2
+id=nathan.g70-cockpit-launcher
+name=G70 Cockpit Launcher
+type=application
+package-version=1.0
+short-desc="G70 Cockpit home for Gen5W, with live gauges and climate."
+detailed-desc="Standalone HOME for the Genesis G70 Gen5W unit: cockpit start, Cabin, Performance and Custom, climate (proven DATC taps only), media/phone/nav/setup hubs, app drawer, HU Gauges, and a path back to stock home."
+os=any
+models=any
+depends=""
+favicon=favicon.png
+preinstall=scripts/pre.sh
+postinstall=scripts/post.sh
+preuninstall=scripts/preun.sh
+
+[app.0]
+kind=sh
+path=bin/open.sh
+uid=root
