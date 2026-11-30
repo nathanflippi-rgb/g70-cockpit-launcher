@@ -1,0 +1,24 @@
+{
+  "name": "Simulated ECU",
+  "tx_id": "0x7E0",
+  "rx_id": "0x7E8",
+  "image_size": "0x40000",
+  "read_method": "read_memory",
+  "read_chunk": "0x800",
+  "regions": [
+    {"name": "boot", "address": "0x80000000", "size": "0x8000",  "file_offset": "0x0",     "writable": false},
+    {"name": "app",  "address": "0x80008000", "size": "0x28000", "file_offset": "0x8000"},
+    {"name": "cal",  "address": "0x80030000", "size": "0x10000", "file_offset": "0x30000"}
+  ],
+  "security": {"program_level": "0x01", "plugin": "../plugins/demo_seedkey.py"},
+  "programming": {
+    "session": "0x02",
+    "session_switch_delay_ms": 0,
+    "min_voltage": 12.5,
+    "pre_routines": [{"id": "0x0203"}],
+    "erase_routine": "0xFF00",
+    "check_memory_routine": "0x0202",
+    "dependencies_routine": "0xFF01"
+  },
+  "checksum": {"plugin": "../plugins/demo_checksum.py"}
+}

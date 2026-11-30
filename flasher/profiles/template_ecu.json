@@ -1,0 +1,28 @@
+{
+  "_readme": "Copy this file per ECU / software number. Every value marked TODO must come from your own research on YOUR ECU. Wrong addresses or routines can leave the ECU unbootable.",
+  "name": "TODO: ECU name + software number",
+  "tx_id": "0x7E0",
+  "rx_id": "0x7E8",
+  "baud": 500000,
+  "alfid": "0x44",
+  "read_method": "read_memory",
+  "read_chunk": "0x800",
+  "image_size": "0x0",
+  "regions": [],
+  "security": {
+    "read_level": null,
+    "program_level": "0x01",
+    "plugin": "../plugins/seedkey_template.py"
+  },
+  "programming": {
+    "session": "0x02",
+    "session_switch_delay_ms": 500,
+    "min_voltage": 12.5,
+    "comm_control": true,
+    "pre_routines": [],
+    "erase_routine": "0xFF00",
+    "check_memory_routine": null,
+    "dependencies_routine": "0xFF01"
+  },
+  "checksum": {"plugin": "../plugins/checksum_template.py"}
+}
